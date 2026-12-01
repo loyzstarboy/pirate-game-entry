@@ -22,9 +22,11 @@ export const CFG = {
   WAVE_GAP_TICKS: 60 * 14,
   // Parchment-chart palette: deep teal sea, parchment map, gold, crimson vs black sails.
   PAL: {
-    seaDeep: '#0d4553', // lifted a touch: the sea must not read as a black void at 768px
-    sea: '#0f5566',
-    seaLight: '#17708a',
+    seaDeep: '#124f60', // lifted again (was #0d4553): black sails on a dark sea
+    // read as dark-on-dark at 768px — the sea must be light enough for
+    // the galleon's silhouette to separate from it (criterion 4).
+    sea: '#14617a',
+    seaLight: '#1b7d99',
     parchment: '#e8d5a4',
     parchmentDark: '#c9ad72',
     ink: '#2b1d0e',
