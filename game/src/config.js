@@ -22,7 +22,7 @@ export const CFG = {
   WAVE_GAP_TICKS: 60 * 14,
   // Parchment-chart palette: deep teal sea, parchment map, gold, crimson vs black sails.
   PAL: {
-    seaDeep: '#0b3d4a',
+    seaDeep: '#0d4553', // lifted a touch: the sea must not read as a black void at 768px
     sea: '#0f5566',
     seaLight: '#17708a',
     parchment: '#e8d5a4',

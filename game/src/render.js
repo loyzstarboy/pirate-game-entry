@@ -104,7 +104,7 @@ function drawIsland(ctx, isl, tick) {
   }
   // Island name in bright parchment with a dark outline: readable on the
   // dark sea even when the shot is shrunk to a contact sheet.
-  ctx.font = 'bold italic 15px Georgia, serif';
+  ctx.font = 'bold italic 16px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.lineWidth = 4;
   ctx.strokeStyle = 'rgba(20,12,4,0.9)';
@@ -123,14 +123,14 @@ function drawShip(ctx, s, tick) {
   ctx.rotate(sink * 0.5);
   ctx.translate(0, sink * 26);
   const isPlayer = s.kind === 'player';
-  const L = isPlayer ? 62 : 92; // hull length
-  const W = isPlayer ? 20 : 32; // hull beam
+  const L = isPlayer ? 78 : 114; // hull length (big: must read at 768px cover scale)
+  const W = isPlayer ? 25 : 40; // hull beam
   const sailCol = isPlayer ? PAL.crimson : PAL.blackSail;
   const sailLight = isPlayer ? PAL.crimsonLight : '#33333d';
   // Wake foam.
   ctx.fillStyle = 'rgba(217,242,236,0.35)';
   ctx.beginPath();
-  ctx.ellipse(0, L * 0.72, W * 0.7, 10 + Math.sin(tick * 0.1) * 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, L * 0.72, W * 0.75, 12 + Math.sin(tick * 0.1) * 3, 0, 0, Math.PI * 2);
   ctx.fill();
   // Hull: slim sloop vs broad galleon, with a stern castle on the galleon.
   ctx.fillStyle = isPlayer ? PAL.hullWood : PAL.hullDark;
@@ -151,10 +151,10 @@ function drawShip(ctx, s, tick) {
     ctx.fillRect(-W * 0.4, -L * 0.42, W * 0.8, 8); // forecastle
   }
   // Masts + sails: crimson for the player, black for the galleon.
-  const masts = isPlayer ? [-14, 12] : [-28, 0, 26];
+  const masts = isPlayer ? [-18, 15] : [-34, 0, 32];
   for (const my of masts) {
-    const sw = isPlayer ? 15 : 20;
-    const sh = isPlayer ? 26 : 30;
+    const sw = isPlayer ? 19 : 25;
+    const sh = isPlayer ? 32 : 37;
     ctx.fillStyle = sailLight;
     ctx.beginPath();
     ctx.moveTo(-sw, my - sh * 0.4);
@@ -176,8 +176,8 @@ function drawShip(ctx, s, tick) {
   // Jolly Roger on the galleon, crimson pennant on the sloop.
   ctx.fillStyle = isPlayer ? PAL.crimsonLight : '#111';
   ctx.beginPath();
-  ctx.moveTo(0, -L / 2 - 14);
-  ctx.lineTo(14, -L / 2 - 9);
+  ctx.moveTo(0, -L / 2 - 16);
+  ctx.lineTo(16, -L / 2 - 10);
   ctx.lineTo(0, -L / 2 - 4);
   ctx.closePath();
   ctx.fill();
@@ -190,13 +190,13 @@ function drawShip(ctx, s, tick) {
     ctx.globalAlpha = 1 - sink * 0.85;
   }
   ctx.restore();
-  // Hull bar over enemies.
+  // Hull bar over enemies (bigger, higher: clears the bigger sails).
   if (!isPlayer && s.sinking === 0) {
-    const w = 56;
+    const w = 76;
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(s.x - w / 2, s.y - 62, w, 6);
+    ctx.fillRect(s.x - w / 2, s.y - 74, w, 8);
     ctx.fillStyle = s.hp / s.maxHp > 0.5 ? '#7dc383' : '#e4572e';
-    ctx.fillRect(s.x - w / 2, s.y - 62, w * (s.hp / s.maxHp), 6);
+    ctx.fillRect(s.x - w / 2, s.y - 74, w * (s.hp / s.maxHp), 8);
   }
 }
 
@@ -211,8 +211,8 @@ function drawArc(ctx, world, cam) {
   const pts = arcPoints(p, to);
   ctx.save();
   ctx.strokeStyle = 'rgba(242,183,5,0.95)';
-  ctx.lineWidth = 2.5;
-  ctx.setLineDash([9, 7]);
+  ctx.lineWidth = 4; // thick: the arc must survive the 768px contact sheet
+  ctx.setLineDash([14, 9]);
   ctx.beginPath();
   pts.forEach((pt, i) => {
     const lift = pt.h * 34; // the lob rises off the water toward the viewer
@@ -227,20 +227,20 @@ function drawArc(ctx, world, cam) {
   const fx = to.x;
   const fy = to.y;
   ctx.strokeStyle = PAL.gold;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(fx, fy, 13, 0, Math.PI * 2);
+  ctx.arc(fx, fy, 18, 0, Math.PI * 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(fx - 18, fy);
-  ctx.lineTo(fx + 18, fy);
-  ctx.moveTo(fx, fy - 18);
-  ctx.lineTo(fx, fy + 18);
+  ctx.moveTo(fx - 26, fy);
+  ctx.lineTo(fx + 26, fy);
+  ctx.moveTo(fx, fy - 26);
+  ctx.lineTo(fx, fy + 26);
   ctx.stroke();
   ctx.fillStyle = PAL.gold;
-  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.font = 'bold 14px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(d > CFG.CANNON_RANGE ? 'MAX RANGE' : `${Math.round(d)} yd`, fx, fy - 22);
+  ctx.fillText(d > CFG.CANNON_RANGE ? 'MAX RANGE' : `${Math.round(d)} yd`, fx, fy - 30);
   ctx.restore();
 }
 
@@ -332,7 +332,7 @@ export function render(ctx, world, input) {
   // Sea: deep teal with a faint chart grid.
   ctx.fillStyle = PAL.seaDeep;
   ctx.fillRect(-20, -20, CFG.SEA_W + 40, CFG.VIEW_H + 40);
-  ctx.strokeStyle = 'rgba(232,213,164,0.07)';
+  ctx.strokeStyle = 'rgba(232,213,164,0.12)';
   ctx.lineWidth = 1;
   const gs = 160;
   for (let gx = -((cam.x % gs) + gs) % gs; gx < CFG.SEA_W; gx += gs) {
@@ -348,8 +348,8 @@ export function render(ctx, world, input) {
     ctx.stroke();
   }
   // Swell: soft moving bands of lighter teal.
-  ctx.strokeStyle = 'rgba(23,112,138,0.35)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(23,112,138,0.5)';
+  ctx.lineWidth = 2.5;
   for (let i = 0; i < 9; i++) {
     const wy = ((i * 173 + tick * 0.35) % (CFG.VIEW_H + 120)) - 60;
     ctx.beginPath();
@@ -409,14 +409,14 @@ export function render(ctx, world, input) {
     const bob = Math.sin(tick * 0.05 + l.bob) * 3;
     ctx.fillStyle = l.kind === 'gold' ? PAL.gold : '#8a5a2b';
     ctx.beginPath();
-    ctx.arc(l.x, l.y + bob, 9, 0, Math.PI * 2);
+    ctx.arc(l.x, l.y + bob, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = PAL.ink;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = PAL.ink;
-    ctx.font = 'bold 10px system-ui, sans-serif';
-    ctx.fillText(l.kind === 'gold' ? '$' : l.kind[0].toUpperCase(), l.x, l.y + bob + 3.5);
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.fillText(l.kind === 'gold' ? '$' : l.kind[0].toUpperCase(), l.x, l.y + bob + 4);
   }
   // Ships, balls, particles.
   for (const e of world.enemies) drawShip(ctx, e, tick);
@@ -428,15 +428,15 @@ export function render(ctx, world, input) {
     const sy = pos.y - pos.h * 34;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(pos.x, pos.y, 7, 4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#1a1a1a';
     ctx.beginPath();
-    ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+    ctx.arc(sx, sy, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = 'rgba(242,183,5,0.8)';
     ctx.beginPath();
-    ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+    ctx.arc(sx, sy, 3, 0, Math.PI * 2);
     ctx.fill();
   }
   for (const pt of world.particles) {
